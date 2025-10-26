@@ -1,0 +1,2117 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>برنامج الجداول التحليلية الشامل - الخاتم الكوني وتحليل الكسور</title>
+    <style>
+        :root {
+            --primary-color: #2E8B57;
+            --secondary-color: #3CB371;
+            --accent-color: #228B22;
+            --text-color: #F5F5F5;
+            --background-color: #1A3C27;
+            --box-color: #2D5A3D;
+            --red-circle: #FF6B6B;
+            --table-header: #3A6B4A;
+            --table-row: #2D5A3D;
+            --table-alt-row: #355E45;
+            --gold-color: #D4AF37;
+            --input-bg: #4A7C59;
+            --light-green: #90EE90;
+            --dark-green: #006400;
+            --exercise-bg: #2D5A3D;
+            --fraction-color: #FFD700;
+            --ring-color: #8A2BE2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            padding: 20px;
+            line-height: 1.6;
+            background-image: linear-gradient(to bottom, var(--background-color), #0F2618);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+            border-radius: 15px;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M50,5 L60,40 L95,40 L65,60 L75,95 L50,75 L25,95 L35,60 L5,40 L40,40 Z" fill="white"/></svg>');
+            background-size: 80px 80px;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--text-color);
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .control-panel {
+            background-color: var(--box-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            gap: 15px;
+        }
+
+        .color-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .box {
+            background-color: var(--box-color);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            min-height: 200px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        .box-number {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background-color: var(--red-circle);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        input, button, textarea, select {
+            padding: 12px 15px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            box-shadow: 0 0 8px var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            width: auto;
+            min-width: 150px;
+        }
+
+        button:hover {
+            background-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th, td {
+            border: 1px solid var(--secondary-color);
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background-color: var(--table-header);
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) {
+            background-color: var(--table-alt-row);
+        }
+
+        tr:nth-child(odd) {
+            background-color: var(--table-row);
+        }
+
+        .analytical-table {
+            width: 100%;
+            margin: 20px 0;
+            background-color: white;
+            color: #333;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .analytical-table th, .analytical-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+        }
+
+        .analytical-table th {
+            background-color: var(--light-green);
+            color: var(--dark-green);
+            font-weight: bold;
+        }
+
+        .analytical-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .analytical-table tr:nth-child(odd) {
+            background-color: white;
+        }
+
+        .analytical-table .highlight-cell {
+            background-color: var(--light-green);
+            font-weight: bold;
+        }
+
+        .factorization-table td {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .gematria-result {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            gap: 15px;
+        }
+
+        .gematria-box {
+            text-align: center;
+            padding: 18px;
+            background-color: var(--primary-color);
+            border-radius: 8px;
+            width: 30%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .factorization {
+            margin-top: 20px;
+            padding: 18px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .word-table {
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .word-cell {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--secondary-color);
+        }
+
+        .calculation-steps {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 20px;
+            direction: ltr;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+            font-family: 'Courier New', monospace;
+        }
+
+        .step {
+            margin: 10px 0;
+            padding: 8px;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .gcd-table {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .gcd-table td {
+            padding: 10px;
+        }
+
+        .letters-table {
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .highlight {
+            background-color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background-color: #8B0000;
+        }
+
+        .reset-btn:hover {
+            background-color: #A52A2A;
+        }
+
+        .word-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .word-input {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .word-input label {
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .special-btn {
+            background: linear-gradient(to right, var(--primary-color), var(--gold-color));
+            color: #000;
+        }
+
+        .special-btn:hover {
+            background: linear-gradient(to right, var(--accent-color), gold);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 25px;
+            background-color: var(--box-color);
+            border-radius: 10px;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .word-analysis-box {
+            display: flex;
+            flex-direction: column;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .word-header {
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            color: var(--gold-color);
+        }
+
+        .word-calculation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0;
+            padding: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .calculation-part {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .calculation-value {
+            font-weight: bold;
+            color: var(--gold-color);
+        }
+
+        .division-steps {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .division-step {
+            margin: 8px 0;
+            padding: 5px;
+        }
+
+        .common-analysis {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            border: 2px solid var(--accent-color);
+        }
+
+        .analysis-title {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--gold-color);
+        }
+
+        .word-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .word-item {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .word-item .word {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--gold-color);
+        }
+
+        .word-item .value {
+            font-size: 1.1rem;
+        }
+
+        .add-word-btn {
+            background-color: var(--secondary-color);
+            margin-top: 10px;
+        }
+
+        .remove-word-btn {
+            background-color: #8B0000;
+            margin-top: 10px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+
+        .school-table {
+            width: 100%;
+            border: 2px solid var(--secondary-color);
+            margin: 20px 0;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .school-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid var(--secondary-color);
+            font-size: 1.1rem;
+        }
+
+        .school-table .header {
+            background-color: var(--table-header);
+            font-weight: bold;
+        }
+
+        .math-expression {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+        }
+
+        .editable-cell {
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .editable-cell:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .analysis-cell {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .analysis-cell .word {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--gold-color);
+        }
+
+        .analysis-cell .value {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .analysis-cell .factors {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .gematria-system-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .system-option {
+            padding: 10px 15px;
+            background-color: var(--input-bg);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .system-option.active {
+            background-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .display-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .display-option {
+            padding: 10px 15px;
+            background-color: var(--input-bg);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .display-option.active {
+            background-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .circle {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #FF9800;
+            color: white;
+            line-height: 30px;
+            text-align: center;
+            margin: 0 5px;
+        }
+
+        .instructions {
+            background-color: #E3F2FD;
+            color: #0D47A1;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-right: 4px solid #2196F3;
+        }
+
+        .instructions h3 {
+            color: #0D47A1;
+            margin-top: 0;
+        }
+
+        .instructions ol {
+            padding-right: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .result {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            border-right: 4px solid #4CAF50;
+            color: #2E7D32;
+        }
+
+        .result h3 {
+            color: #2E7D32;
+            margin-top: 0;
+        }
+
+        .text-to-table-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .multiplication-table-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .input-section {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            input, select, button {
+                width: 100%;
+            }
+        }
+
+        /* أنماط جديدة للتدريبات والجداول التحليلية */
+        .exercise-section {
+            background-color: var(--exercise-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .exercise-title {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--gold-color);
+        }
+
+        .exercise-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .exercise-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .exercise-question {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+
+        .exercise-answer {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--gold-color);
+            margin-top: 10px;
+        }
+
+        .show-answer-btn {
+            background-color: var(--secondary-color);
+            margin-top: 10px;
+        }
+
+        .factor-tree {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .tree-node {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: var(--light-green);
+            color: var(--dark-green);
+            border-radius: 5px;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        .tree-connector {
+            display: inline-block;
+            width: 30px;
+            height: 2px;
+            background-color: var(--text-color);
+            margin: 0 5px;
+            vertical-align: middle;
+        }
+
+        .tree-branch {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px 0;
+        }
+
+        .number-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .number-input {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .language-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .language-option {
+            padding: 10px 15px;
+            background-color: var(--input-bg);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .language-option.active {
+            background-color: var(--primary-color);
+            font-weight: bold;
+        }
+
+        .common-factor-table {
+            width: 100%;
+            margin: 20px 0;
+            background-color: white;
+            color: #333;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .common-factor-table th, .common-factor-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+        }
+
+        .common-factor-table th {
+            background-color: var(--light-green);
+            color: var(--dark-green);
+            font-weight: bold;
+        }
+
+        .common-factor-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .common-factor-table tr:nth-child(odd) {
+            background-color: white;
+        }
+
+        .common-factor-table .division-cell {
+            background-color: #FFF9C4;
+        }
+
+        .common-factor-table .prime-cell {
+            background-color: #FFCCBC;
+        }
+
+        /* أنماط جديدة لتحليل الكسور */
+        .fraction-section {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .fraction-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .fraction-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .fraction-input label {
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .fraction-parts {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .fraction-line {
+            width: 100%;
+            height: 2px;
+            background-color: var(--text-color);
+        }
+
+        .fraction-table {
+            width: 100%;
+            margin: 20px 0;
+            background-color: white;
+            color: #333;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .fraction-table th, .fraction-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+            background-color: white;
+            color: #333;
+        }
+
+        .fraction-table th {
+            background-color: var(--light-green);
+            color: var(--dark-green);
+            font-weight: bold;
+        }
+
+        .fraction-table .fraction-cell {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .fraction-table .highlight-fraction {
+            background-color: #FFF9C4;
+        }
+
+        .fraction-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .fraction-number {
+            font-size: 1.2rem;
+        }
+
+        .fraction-separator {
+            font-size: 1.2rem;
+        }
+
+        .fraction-result {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--fraction-color);
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .table-customization {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+            align-items: center;
+        }
+
+        .table-customization label {
+            margin-bottom: 5px;
+        }
+
+        .table-customization input {
+            width: 80px;
+        }
+
+        /* أنماط الخاتم الكوني */
+        .universal-ring {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .ring-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            margin: 20px auto;
+        }
+
+        .ring {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3px solid var(--ring-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: rotate 30s linear infinite;
+        }
+
+        .inner-ring {
+            width: 80%;
+            height: 80%;
+            border: 2px solid var(--secondary-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .center-point {
+            width: 30px;
+            height: 30px;
+            background-color: var(--gold-color);
+            border-radius: 50%;
+        }
+
+        .ring-point {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .ring-point:hover {
+            transform: scale(1.3);
+            background-color: var(--gold-color);
+            color: #000;
+        }
+
+        .ring-info {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            width: 100%;
+            min-height: 150px;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* أنماط رسم مربعات الكسور */
+        .fraction-drawing {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .drawing-area {
+            width: 100%;
+            height: 300px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 2px dashed var(--secondary-color);
+            border-radius: 8px;
+            margin: 15px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fraction-square {
+            position: absolute;
+            border: 2px solid var(--fraction-color);
+            background-color: rgba(255, 215, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: move;
+        }
+
+        .fraction-square .numerator {
+            border-bottom: 2px solid var(--fraction-color);
+            width: 100%;
+            text-align: center;
+            padding: 5px;
+            font-weight: bold;
+        }
+
+        .fraction-square .denominator {
+            width: 100%;
+            text-align: center;
+            padding: 5px;
+            font-weight: bold;
+        }
+
+        .drawing-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 15px 0;
+            justify-content: center;
+        }
+
+        .drawing-controls input, .drawing-controls button {
+            width: auto;
+            min-width: 120px;
+        }
+
+        /* أنماط الكسور بأنواعها */
+        .fraction-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .fraction-type {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            min-width: 200px;
+        }
+
+        .fraction-type h4 {
+            color: var(--gold-color);
+            margin-bottom: 10px;
+        }
+
+        .mixed-number {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .whole-part {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* أنماط حساب الجمل للزوايا */
+        .gematria-calculator {
+            margin: 20px 0;
+        }
+
+        .angle-inputs {
+            display: flex;
+            gap: 15px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+
+        .angle-input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .angle-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .angle-result {
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .angle-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--gold-color);
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>برنامج الجداول التحليلية الشامل - الخاتم الكوني وتحليل الكسور</h1>
+            <p>بسم الله الرحمن الرحيم، توكلنا على الله تعالى</p>
+        </header>
+
+        <div class="control-panel">
+            <div class="color-controls">
+                <div class="color-picker">
+                    <label for="primary-color">اللون الأساسي:</label>
+                    <input type="color" id="primary-color" value="#2E8B57">
+                </div>
+                <div class="color-picker">
+                    <label for="background-color">لون الخلفية:</label>
+                    <input type="color" id="background-color" value="#1A3C27">
+                </div>
+                <div class="color-picker">
+                    <label for="box-color">لون المربعات:</label>
+                    <input type="color" id="box-color" value="#2D5A3D">
+                </div>
+            </div>
+            <div class="language-selector">
+                <div class="language-option active" data-lang="ar">العربية</div>
+                <div class="language-option" data-lang="en">English</div>
+            </div>
+            <button id="apply-colors">تطبيق الألوان</button>
+        </div>
+
+        <div class="main-content">
+            <div class="left-column">
+                <!-- الخاتم الكوني -->
+                <div class="box">
+                    <h2>الخاتم الكوني - شرح النظريات</h2>
+                    
+                    <div class="universal-ring">
+                        <div class="ring-container">
+                            <div class="ring">
+                                <div class="inner-ring">
+                                    <div class="center-point"></div>
+                                </div>
+                                <!-- سيتم إضافة النقاط ديناميكيًا -->
+                            </div>
+                        </div>
+                        
+                        <div class="ring-info">
+                            <h3>نظريات الخاتم الكوني</h3>
+                            <p id="ring-theory-text">انقر على أي نقطة في الخاتم لمعرفة النظرية المرتبطة بها</p>
+                            <div id="theory-details"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="add-theory-point">إضافة نظرية جديدة</button>
+                        <button id="reset-ring">إعادة تعيين الخاتم</button>
+                    </div>
+                    
+                    <div class="box-number">1</div>
+                </div>
+
+                <!-- رسم مربعات الكسور -->
+                <div class="box">
+                    <h2>رسم مربعات الكسور والأعداد الكسرية</h2>
+                    
+                    <div class="fraction-types">
+                        <div class="fraction-type">
+                            <h4>الكسر الحقيقي</h4>
+                            <p>البسط &lt; المقام</p>
+                            <div class="fraction-display">
+                                <div class="fraction-number">3</div>
+                                <div class="fraction-line"></div>
+                                <div class="fraction-number">4</div>
+                            </div>
+                        </div>
+                        <div class="fraction-type">
+                            <h4>الكسر غير الحقيقي</h4>
+                            <p>البسط &gt; المقام</p>
+                            <div class="fraction-display">
+                                <div class="fraction-number">5</div>
+                                <div class="fraction-line"></div>
+                                <div class="fraction-number">3</div>
+                            </div>
+                        </div>
+                        <div class="fraction-type">
+                            <h4>العدد الكسري</h4>
+                            <p>عدد صحيح + كسر</p>
+                            <div class="mixed-number">
+                                <div class="whole-part">1</div>
+                                <div class="fraction-display">
+                                    <div class="fraction-number">1</div>
+                                    <div class="fraction-line"></div>
+                                    <div class="fraction-number">2</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="fraction-drawing">
+                        <div class="drawing-controls">
+                            <input type="number" id="fraction-numerator" placeholder="البسط" value="1" min="1">
+                            <input type="number" id="fraction-denominator" placeholder="المقام" value="4" min="1">
+                            <input type="number" id="whole-part-input" placeholder="الجزء الصحيح (للكسر المختلط)" value="0" min="0">
+                            <button id="draw-fraction">رسم الكسر</button>
+                            <button id="clear-drawing">مسح الرسم</button>
+                        </div>
+                        
+                        <div class="drawing-area" id="fraction-canvas">
+                            <!-- سيتم إضافة المربعات هنا ديناميكيًا -->
+                        </div>
+                        
+                        <div class="drawing-controls">
+                            <button id="save-drawing">حفظ الرسم</button>
+                            <button id="load-drawing">تحميل رسم</button>
+                            <button id="calculate-gematria-fraction">حساب الجمل للكسر</button>
+                        </div>
+                    </div>
+                    
+                    <div id="fraction-gematria-result" class="result"></div>
+                    
+                    <div class="box-number">2</div>
+                </div>
+
+                <!-- حساب الزوايا والرؤوس -->
+                <div class="box">
+                    <h2>حساب الزوايا والرؤوس والأضلاع</h2>
+                    
+                    <div class="angle-inputs">
+                        <div class="angle-input">
+                            <label for="shape-type">نوع الشكل:</label>
+                            <select id="shape-type">
+                                <option value="triangle">مثلث</option>
+                                <option value="square">مربع</option>
+                                <option value="pentagon">خماسي</option>
+                                <option value="hexagon">سداسي</option>
+                                <option value="custom">مخصص</option>
+                            </select>
+                        </div>
+                        
+                        <div class="angle-input">
+                            <label for="side-count" id="side-count-label" class="hidden">عدد الأضلاع:</label>
+                            <input type="number" id="side-count" min="3" max="20" value="5" class="hidden">
+                        </div>
+                        
+                        <div class="angle-input">
+                            <button id="calculate-geometry">حساب</button>
+                        </div>
+                    </div>
+                    
+                    <div id="geometry-results" class="result">
+                        <!-- سيتم عرض النتائج هنا -->
+                    </div>
+                    
+                    <div class="angle-results" id="angle-results">
+                        <!-- سيتم عرض الزوايا هنا -->
+                    </div>
+                    
+                    <div class="box-number">3</div>
+                </div>
+            </div>
+
+            <div class="right-column">
+                <!-- تحليل القوانين الفيزيائية والرياضية -->
+                <div class="box">
+                    <h2>تحليل القوانين الفيزيائية والرياضية</h2>
+                    
+                    <div class="input-section">
+                        <textarea id="law-input" rows="3" placeholder="أدخل القانون أو المعادلة (مثال: F = m * a أو E = mc²)"></textarea>
+                        <button id="analyze-law">تحليل القانون</button>
+                        <button id="clear-law">مسح</button>
+                    </div>
+                    
+                    <div id="law-result" class="result">
+                        <!-- سيتم عرض نتيجة التحليل هنا -->
+                    </div>
+                    
+                    <div class="box-number">4</div>
+                </div>
+
+                <!-- حساب الجمل للزوايا -->
+                <div class="box">
+                    <h2>حساب الجمل للزوايا والنظريات</h2>
+                    
+                    <div class="gematria-calculator">
+                        <div class="input-section">
+                            <input type="number" id="angle-value" placeholder="قيمة الزاوية" min="1" max="360" value="90">
+                            <button id="calculate-angle-gematria">حساب الجمل للزاوية</button>
+                        </div>
+                        
+                        <div class="input-section">
+                            <input type="text" id="theory-text" placeholder="أدخل نص النظرية">
+                            <button id="calculate-theory-gematria">حساب الجمل للنظرية</button>
+                        </div>
+                        
+                        <div id="gematria-result" class="result">
+                            <!-- سيتم عرض نتيجة حساب الجمل هنا -->
+                        </div>
+                    </div>
+                    
+                    <div class="box-number">5</div>
+                </div>
+
+                <!-- بقية الصناديق الموجودة في الموقع الأصلي -->
+                <div class="box">
+                    <h2>تحليل الكلمات المشترك والمستقل</h2>
+                    <div id="words-container">
+                        <div class="word-inputs">
+                            <div class="word-input">
+                                <label for="word1">الكلمة 1:</label>
+                                <input type="text" id="word1" placeholder="أدخل الكلمة الأولى" value="الله">
+                            </div>
+                            <div class="word-input">
+                                <label for="word2">الكلمة 2:</label>
+                                <input type="text" id="word2" placeholder="أدخل الكلمة الثانية" value="ربي">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="add-word">إضافة كلمة جديدة</button>
+                        <button id="calculate-words-gematria">حساب جمل الكلمات</button>
+                    </div>
+                    
+                    <div id="words-gematria-result"></div>
+                    
+                    <div class="box-number">6</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- التمارين التفاعلية -->
+        <div class="exercise-section">
+            <div class="exercise-title">تمارين تفاعلية - الخاتم الكوني والكسور</div>
+            <div class="exercise-content">
+                <div class="exercise-item">
+                    <div class="exercise-question">تمرين 1: ارسم كسر 3/4 باستخدام المربعات</div>
+                    <button class="show-answer-btn">إظهار الإجابة</button>
+                    <div class="exercise-answer hidden">قم برسم مربع مقسم إلى 4 أجزاء متساوية وقم بتظليل 3 أجزاء</div>
+                </div>
+                <div class="exercise-item">
+                    <div class="exercise-question">تمرين 2: احسب مجموع زوايا الشكل السباعي</div>
+                    <button class="show-answer-btn">إظهار الإجابة</button>
+                    <div class="exercise-answer hidden">مجموع زوايا أي مضلع = (عدد الأضلاع - 2) × 180<br> للسباعي: (7-2) × 180 = 5 × 180 = 900 درجة</div>
+                </div>
+                <div class="exercise-item">
+                    <div class="exercise-question">تمرين 3: حلل قانون نيوتن الثاني F=ma</div>
+                    <button class="show-answer-btn">إظهار الإجابة</button>
+                    <div class="exercise-answer hidden">F: القوة (نيوتن)، m: الكتلة (كجم)، a: التسارع (م/ث²)<br> العلاقة طردية بين القوة والكتلة والتسارع</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>تم التطوير بعون الله تعالى - برنامج الجداول التحليلية الشامل © 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== الخاتم الكوني ==========
+        
+        // بيانات النظريات في الخاتم
+        const ringTheories = [
+            { id: 1, angle: 0, name: "النظرية النسبية", description: "نظرية النسبية لأينشتاين التي غيرت مفهوم الزمان والمكان" },
+            { id: 2, angle: 45, name: "ميكانيكا الكم", description: "دراسة الجسيمات دون الذرية والطبيعة المزدوجة للمادة" },
+            { id: 3, angle: 90, name: "نظرية الأوتار", description: "محاولة لتوحيد النسبية العامة مع ميكانيكا الكم" },
+            { id: 4, angle: 135, name: "النظرية الذرية", description: "دراسة تركيب الذرة ومكوناتها الأساسية" },
+            { id: 5, angle: 180, name: "النظرية الكهرومغناطيسية", description: "دراسة التفاعل بين الشحنات الكهربائية والمجالات المغناطيسية" },
+            { id: 6, angle: 225, name: "الديناميكا الحرارية", description: "دراسة تحولات الطاقة والقوانين التي تحكمها" },
+            { id: 7, angle: 270, name: "النظرية التطورية", description: "دراسة تطور الكائنات الحية عبر الزمن" },
+            { id: 8, angle: 315, name: "النظرية الخلوية", description: "دراسة الخلايا كوحدات أساسية للحياة" }
+        ];
+
+        // تهيئة الخاتم الكوني
+        function initializeRing() {
+            const ring = document.querySelector('.ring');
+            // إزالة النقاط القديمة
+            const oldPoints = ring.querySelectorAll('.ring-point');
+            oldPoints.forEach(point => point.remove());
+            
+            ringTheories.forEach(theory => {
+                const point = document.createElement('div');
+                point.className = 'ring-point';
+                point.setAttribute('data-theory', theory.id);
+                point.textContent = theory.id;
+                
+                // حساب موضع النقطة بناءً على الزاوية
+                const radius = 180; // نصف قطر الخاتم
+                const angleInRadians = (theory.angle * Math.PI) / 180;
+                const x = radius * Math.cos(angleInRadians);
+                const y = radius * Math.sin(angleInRadians);
+                
+                point.style.left = `calc(50% + ${x}px - 20px)`;
+                point.style.top = `calc(50% + ${y}px - 20px)`;
+                
+                // إضافة حدث النقر
+                point.addEventListener('click', function() {
+                    showTheoryInfo(theory);
+                });
+                
+                ring.appendChild(point);
+            });
+        }
+
+        // عرض معلومات النظرية
+        function showTheoryInfo(theory) {
+            const theoryText = document.getElementById('ring-theory-text');
+            const theoryDetails = document.getElementById('theory-details');
+            const gematriaValue = calculateGematriaForText(theory.name);
+            
+            theoryText.innerHTML = `<h4>${theory.name}</h4>`;
+            theoryDetails.innerHTML = `
+                <p>${theory.description}</p>
+                <p><strong>الزاوية:</strong> ${theory.angle}°</p>
+                <p><strong>حساب الجمل:</strong> ${gematriaValue}</p>
+                <p><strong>العوامل الأولية:</strong> ${primeFactorization(gematriaValue).join(' × ')}</p>
+            `;
+        }
+
+        // إضافة نظرية جديدة
+        document.getElementById('add-theory-point').addEventListener('click', function() {
+            const theoryName = prompt('أدخل اسم النظرية:');
+            if (theoryName) {
+                const theoryDescription = prompt('أدخل وصف النظرية:');
+                const angle = parseInt(prompt('أدخل الزاوية (0-360):')) || 0;
+                
+                const newTheory = {
+                    id: ringTheories.length + 1,
+                    angle: angle,
+                    name: theoryName,
+                    description: theoryDescription
+                };
+                
+                ringTheories.push(newTheory);
+                initializeRing();
+                showTheoryInfo(newTheory);
+            }
+        });
+
+        // إعادة تعيين الخاتم
+        document.getElementById('reset-ring').addEventListener('click', function() {
+            // إعادة تعيين إلى البيانات الافتراضية
+            ringTheories.splice(8); // الاحتفاظ على أول 8 نظريات فقط
+            initializeRing();
+            document.getElementById('ring-theory-text').textContent = 'انقر على أي نقطة في الخاتم لمعرفة النظرية المرتبطة بها';
+            document.getElementById('theory-details').innerHTML = '';
+        });
+
+        // ========== رسم مربعات الكسور ==========
+        
+        // متغيرات الرسم
+        let fractionSquares = [];
+        let selectedSquare = null;
+        let offsetX, offsetY;
+
+        // رسم كسر جديد
+        document.getElementById('draw-fraction').addEventListener('click', function() {
+            const numerator = parseInt(document.getElementById('fraction-numerator').value) || 1;
+            const denominator = parseInt(document.getElementById('fraction-denominator').value) || 1;
+            const wholePart = parseInt(document.getElementById('whole-part-input').value) || 0;
+            
+            drawFraction(numerator, denominator, wholePart);
+        });
+
+        // رسم الكسر
+        function drawFraction(numerator, denominator, wholePart = 0) {
+            const canvas = document.getElementById('fraction-canvas');
+            const squareSize = 80;
+            const spacing = 10;
+            
+            // مسح الرسم الحالي
+            clearDrawing();
+            
+            // حساب العدد الإجمالي للمربعات
+            const totalSquares = wholePart * denominator + numerator;
+            const maxColumns = 5;
+            
+            // إنشاء المربعات
+            for (let i = 0; i < totalSquares; i++) {
+                const square = document.createElement('div');
+                square.className = 'fraction-square';
+                square.style.width = `${squareSize}px`;
+                square.style.height = `${squareSize}px`;
+                square.style.left = `${(i % maxColumns) * (squareSize + spacing) + 20}px`;
+                square.style.top = `${Math.floor(i / maxColumns) * (squareSize + spacing) + 20}px`;
+                
+                // تحديد إذا كان المربع جزء من الكسر أو الجزء الصحيح
+                let isFractionPart = i >= wholePart * denominator;
+                let isNumeratorPart = isFractionPart && (i - wholePart * denominator) < numerator;
+                
+                // تلوين المربعات بناءً على نوعها
+                if (isNumeratorPart) {
+                    square.style.backgroundColor = 'rgba(255, 215, 0, 0.7)'; // أصفر للبسط
+                } else if (isFractionPart) {
+                    square.style.backgroundColor = 'rgba(255, 255, 255, 0.2)'; // فاتح للمقام
+                } else {
+                    square.style.backgroundColor = 'rgba(0, 255, 0, 0.3)'; // أخضر للجزء الصحيح
+                }
+                
+                // إضافة النص المناسب
+                if (isFractionPart) {
+                    const partIndex = i - wholePart * denominator;
+                    square.innerHTML = `
+                        <div class="numerator">${partIndex < numerator ? '1' : '0'}</div>
+                        <div class="denominator">${denominator}</div>
+                    `;
+                } else {
+                    square.innerHTML = `<div style="text-align:center;padding:25px;font-weight:bold">${wholePart}</div>`;
+                }
+                
+                // إضافة إمكانية السحب والإفلات
+                square.setAttribute('draggable', 'true');
+                square.addEventListener('mousedown', startDrag);
+                
+                canvas.appendChild(square);
+                fractionSquares.push({
+                    element: square,
+                    numerator: isNumeratorPart ? 1 : 0,
+                    denominator: denominator,
+                    wholePart: wholePart,
+                    index: i
+                });
+            }
+            
+            // عرض معلومات عن نوع الكسر
+            let fractionType = '';
+            if (wholePart > 0) {
+                fractionType = 'عدد كسري';
+            } else if (numerator < denominator) {
+                fractionType = 'كسر حقيقي';
+            } else if (numerator > denominator) {
+                fractionType = 'كسر غير حقيقي';
+            } else {
+                fractionType = 'كسر مساوي للواحد';
+            }
+            
+            document.getElementById('fraction-gematria-result').innerHTML = `
+                <h3>معلومات الكسر</h3>
+                <p><strong>النوع:</strong> ${fractionType}</p>
+                <p><strong>القيمة العددية:</strong> ${wholePart + numerator/denominator}</p>
+            `;
+        }
+
+        // بدء سحب المربع
+        function startDrag(e) {
+            selectedSquare = this;
+            const rect = selectedSquare.getBoundingClientRect();
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            
+            document.addEventListener('mousemove', dragSquare);
+            document.addEventListener('mouseup', stopDrag);
+        }
+
+        // سحب المربع
+        function dragSquare(e) {
+            if (!selectedSquare) return;
+            
+            const canvas = document.getElementById('fraction-canvas');
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            let x = e.clientX - canvasRect.left - offsetX;
+            let y = e.clientY - canvasRect.top - offsetY;
+            
+            // التأكد من بقاء المربع داخل منطقة الرسم
+            x = Math.max(0, Math.min(x, canvasRect.width - selectedSquare.offsetWidth));
+            y = Math.max(0, Math.min(y, canvasRect.height - selectedSquare.offsetHeight));
+            
+            selectedSquare.style.left = `${x}px`;
+            selectedSquare.style.top = `${y}px`;
+        }
+
+        // إيقاف السحب
+        function stopDrag() {
+            selectedSquare = null;
+            document.removeEventListener('mousemove', dragSquare);
+            document.removeEventListener('mouseup', stopDrag);
+        }
+
+        // مسح الرسم
+        document.getElementById('clear-drawing').addEventListener('click', clearDrawing);
+
+        function clearDrawing() {
+            const canvas = document.getElementById('fraction-canvas');
+            canvas.innerHTML = '';
+            fractionSquares = [];
+            document.getElementById('fraction-gematria-result').innerHTML = '';
+        }
+
+        // حفظ الرسم
+        document.getElementById('save-drawing').addEventListener('click', function() {
+            const drawingData = {
+                squares: fractionSquares.map(square => ({
+                    left: square.element.style.left,
+                    top: square.element.style.top,
+                    numerator: square.numerator,
+                    denominator: square.denominator,
+                    wholePart: square.wholePart
+                }))
+            };
+            
+            localStorage.setItem('fractionDrawing', JSON.stringify(drawingData));
+            alert('تم حفظ الرسم بنجاح');
+        });
+
+        // تحميل الرسم
+        document.getElementById('load-drawing').addEventListener('click', function() {
+            const drawingData = JSON.parse(localStorage.getItem('fractionDrawing'));
+            if (drawingData) {
+                clearDrawing();
+                
+                drawingData.squares.forEach(squareData => {
+                    const square = document.createElement('div');
+                    square.className = 'fraction-square';
+                    square.style.width = '80px';
+                    square.style.height = '80px';
+                    square.style.left = squareData.left;
+                    square.style.top = squareData.top;
+                    
+                    // تلوين المربعات بناءً على نوعها
+                    if (squareData.wholePart > 0) {
+                        square.style.backgroundColor = 'rgba(0, 255, 0, 0.3)';
+                        square.innerHTML = `<div style="text-align:center;padding:25px;font-weight:bold">${squareData.wholePart}</div>`;
+                    } else if (squareData.numerator) {
+                        square.style.backgroundColor = 'rgba(255, 215, 0, 0.7)';
+                        square.innerHTML = `
+                            <div class="numerator">1</div>
+                            <div class="denominator">${squareData.denominator}</div>
+                        `;
+                    } else {
+                        square.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
+                        square.innerHTML = `
+                            <div class="numerator">0</div>
+                            <div class="denominator">${squareData.denominator}</div>
+                        `;
+                    }
+                    
+                    square.setAttribute('draggable', 'true');
+                    square.addEventListener('mousedown', startDrag);
+                    
+                    document.getElementById('fraction-canvas').appendChild(square);
+                    
+                    fractionSquares.push({
+                        element: square,
+                        numerator: squareData.numerator,
+                        denominator: squareData.denominator,
+                        wholePart: squareData.wholePart
+                    });
+                });
+                
+                alert('تم تحميل الرسم بنجاح');
+            } else {
+                alert('لا يوجد رسم محفوظ');
+            }
+        });
+
+        // حساب الجمل للكسر
+        document.getElementById('calculate-gematria-fraction').addEventListener('click', function() {
+            if (fractionSquares.length === 0) {
+                alert('يرجى رسم كسر أولاً');
+                return;
+            }
+            
+            const numerator = parseInt(document.getElementById('fraction-numerator').value) || 1;
+            const denominator = parseInt(document.getElementById('fraction-denominator').value) || 1;
+            const wholePart = parseInt(document.getElementById('whole-part-input').value) || 0;
+            
+            const fractionValue = wholePart + numerator/denominator;
+            const gematriaValue = calculateGematriaForNumber(Math.round(fractionValue * 100));
+            
+            document.getElementById('fraction-gematria-result').innerHTML += `
+                <h3>حساب الجمل للكسر</h3>
+                <p><strong>قيمة الكسر:</strong> ${fractionValue}</p>
+                <p><strong>قيمة الجمل:</strong> ${gematriaValue}</p>
+                <p><strong>العوامل الأولية:</strong> ${primeFactorization(gematriaValue).join(' × ')}</p>
+            `;
+        });
+
+        // ========== حساب الزوايا والرؤوس ==========
+        
+        // إظهار/إخفاء حقل عدد الأضلاع
+        document.getElementById('shape-type').addEventListener('change', function() {
+            const sideCountLabel = document.getElementById('side-count-label');
+            const sideCountInput = document.getElementById('side-count');
+            
+            if (this.value === 'custom') {
+                sideCountLabel.classList.remove('hidden');
+                sideCountInput.classList.remove('hidden');
+            } else {
+                sideCountLabel.classList.add('hidden');
+                sideCountInput.classList.add('hidden');
+            }
+        });
+
+        // حساب الخصائص الهندسية
+        document.getElementById('calculate-geometry').addEventListener('click', function() {
+            const shapeType = document.getElementById('shape-type').value;
+            let sideCount;
+            
+            switch(shapeType) {
+                case 'triangle':
+                    sideCount = 3;
+                    break;
+                case 'square':
+                    sideCount = 4;
+                    break;
+                case 'pentagon':
+                    sideCount = 5;
+                    break;
+                case 'hexagon':
+                    sideCount = 6;
+                    break;
+                case 'custom':
+                    sideCount = parseInt(document.getElementById('side-count').value) || 5;
+                    break;
+            }
+            
+            calculateGeometry(sideCount);
+        });
+
+        // حساب الخصائص الهندسية للشكل
+        function calculateGeometry(sides) {
+            const angleSum = (sides - 2) * 180;
+            const interiorAngle = angleSum / sides;
+            const exteriorAngle = 360 / sides;
+            
+            const results = document.getElementById('geometry-results');
+            results.innerHTML = `
+                <h3>خصائص الشكل الهندسي</h3>
+                <p><strong>عدد الأضلاع:</strong> ${sides}</p>
+                <p><strong>عدد الرؤوس:</strong> ${sides}</p>
+                <p><strong>مجموع الزوايا الداخلية:</strong> ${angleSum}°</p>
+                <p><strong>قيمة كل زاوية داخلية:</strong> ${interiorAngle.toFixed(2)}°</p>
+                <p><strong>قيمة كل زاوية خارجية:</strong> ${exteriorAngle.toFixed(2)}°</p>
+            `;
+            
+            // عرض الزوايا بحساب الجمل
+            displayAnglesWithGematria(interiorAngle, exteriorAngle, angleSum);
+        }
+
+        // عرض الزوايا بحساب الجمل
+        function displayAnglesWithGematria(interior, exterior, total) {
+            const angleResults = document.getElementById('angle-results');
+            angleResults.innerHTML = `
+                <div class="angle-result">
+                    <h4>الزاوية الداخلية</h4>
+                    <div class="angle-value">${interior.toFixed(2)}°</div>
+                    <p><strong>حساب الجمل:</strong> ${calculateGematriaForNumber(Math.round(interior))}</p>
+                </div>
+                <div class="angle-result">
+                    <h4>الزاوية الخارجية</h4>
+                    <div class="angle-value">${exterior.toFixed(2)}°</div>
+                    <p><strong>حساب الجمل:</strong> ${calculateGematriaForNumber(Math.round(exterior))}</p>
+                </div>
+                <div class="angle-result">
+                    <h4>مجموع الزوايا</h4>
+                    <div class="angle-value">${total}°</div>
+                    <p><strong>حساب الجمل:</strong> ${calculateGematriaForNumber(total)}</p>
+                </div>
+            `;
+        }
+
+        // ========== تحليل القوانين الفيزيائية والرياضية ==========
+        
+        // تحليل القانون
+        document.getElementById('analyze-law').addEventListener('click', function() {
+            const lawInput = document.getElementById('law-input').value.trim();
+            if (!lawInput) {
+                alert('يرجى إدخال قانون أو معادلة');
+                return;
+            }
+            
+            analyzeLaw(lawInput);
+        });
+
+        // مسح القانون
+        document.getElementById('clear-law').addEventListener('click', function() {
+            document.getElementById('law-input').value = '';
+            document.getElementById('law-result').innerHTML = '';
+        });
+
+        // تحليل القانون أو المعادلة
+        function analyzeLaw(law) {
+            let analysis = '';
+            
+            // تحليل المعادلات الرياضية
+            if (law.includes('=')) {
+                const parts = law.split('=');
+                analysis += `<h3>تحليل المعادلة</h3>`;
+                analysis += `<p><strong>المعادلة:</strong> ${law}</p>`;
+                analysis += `<p><strong>الطرف الأيسر:</strong> ${parts[0].trim()}</p>`;
+                analysis += `<p><strong>الطرف الأيمن:</strong> ${parts[1].trim()}</p>`;
+                
+                // تحليل المتغيرات
+                const variables = extractVariables(law);
+                if (variables.length > 0) {
+                    analysis += `<p><strong>المتغيرات:</strong> ${variables.join(', ')}</p>`;
+                }
+                
+                // تحليل العمليات
+                const operations = extractOperations(law);
+                if (operations.length > 0) {
+                    analysis += `<p><strong>العمليات:</strong> ${operations.join(', ')}</p>`;
+                }
+            }
+            
+            // تحليل القوانين الفيزيائية المعروفة
+            if (law.toLowerCase().includes('f = m * a') || law.toLowerCase().includes('f=ma')) {
+                analysis += `<h3>تحليل قانون نيوتن الثاني</h3>`;
+                analysis += `<ul>
+                    <li>F: القوة (نيوتن)</li>
+                    <li>m: الكتلة (كجم)</li>
+                    <li>a: التسارع (م/ث²)</li>
+                    <li>العلاقة طردية بين القوة والكتلة والتسارع</li>
+                    <li><strong>حساب الجمل للقانون:</strong> ${calculateGematriaForText('قانون نيوتن الثاني')}</li>
+                </ul>`;
+            }
+            
+            if (law.toLowerCase().includes('e = mc²') || law.toLowerCase().includes('e=mc2')) {
+                analysis += `<h3>تحليل معادلة آينشتاين للنسبية</h3>`;
+                analysis += `<ul>
+                    <li>E: الطاقة (جول)</li>
+                    <li>m: الكتلة (كجم)</li>
+                    <li>c: سرعة الضوء (3×10^8 م/ث)</li>
+                    <li>توضح العلاقة بين المادة والطاقة</li>
+                    <li><strong>حساب الجمل للنظرية:</strong> ${calculateGematriaForText('نظرية النسبية')}</li>
+                </ul>`;
+            }
+            
+            if (law.toLowerCase().includes('a² + b² = c²')) {
+                analysis += `<h3>تحليل نظرية فيثاغورس</h3>`;
+                analysis += `<ul>
+                    <li>a, b: أضلاع المثلث القائم</li>
+                    <li>c: الوتر</li>
+                    <li>تطبق في المثلثات القائمة الزاوية</li>
+                    <li><strong>حساب الجمل للنظرية:</strong> ${calculateGematriaForText('نظرية فيثاغورس')}</li>
+                </ul>`;
+            }
+            
+            // إذا لم يتم التعرف على القانون، تقديم تحليل عام
+            if (!analysis) {
+                analysis = `<h3>تحليل عام للقانون</h3>
+                <ul>
+                    <li>القانون المدخل: ${law}</li>
+                    <li>عدد الرموز: ${law.length}</li>
+                    <li>حساب الجمل: ${calculateGematriaForText(law)}</li>
+                    <li>العوامل الأولية: ${primeFactorization(calculateGematriaForText(law)).join(' × ')}</li>
+                </ul>`;
+            }
+            
+            document.getElementById('law-result').innerHTML = analysis;
+        }
+
+        // استخراج المتغيرات من المعادلة
+        function extractVariables(equation) {
+            const variableRegex = /[a-zA-Z][a-zA-Z0-9]*/g;
+            const matches = equation.match(variableRegex);
+            return matches ? [...new Set(matches)] : [];
+        }
+
+        // استخراج العمليات من المعادلة
+        function extractOperations(equation) {
+            const operations = [];
+            if (equation.includes('+')) operations.push('جمع');
+            if (equation.includes('-')) operations.push('طرح');
+            if (equation.includes('*') || equation.includes('×')) operations.push('ضرب');
+            if (equation.includes('/') || equation.includes('÷')) operations.push('قسمة');
+            if (equation.includes('^') || equation.includes('²')) operations.push('أس');
+            
+            return operations;
+        }
+
+        // ========== حساب الجمل للزوايا والنظريات ==========
+        
+        // حساب الجمل للزاوية
+        document.getElementById('calculate-angle-gematria').addEventListener('click', function() {
+            const angleValue = parseInt(document.getElementById('angle-value').value) || 90;
+            calculateGematriaForAngle(angleValue);
+        });
+
+        // حساب الجمل للنظرية
+        document.getElementById('calculate-theory-gematria').addEventListener('click', function() {
+            const theoryText = document.getElementById('theory-text').value.trim();
+            if (!theoryText) {
+                alert('يرجى إدخال نص النظرية');
+                return;
+            }
+            
+            calculateGematriaForTheory(theoryText);
+        });
+
+        // حساب الجمل للزاوية
+        function calculateGematriaForAngle(angle) {
+            const gematriaValue = calculateGematriaForNumber(angle);
+            const result = document.getElementById('gematria-result');
+            
+            result.innerHTML = `
+                <h3>نتيجة حساب الجمل للزاوية ${angle}°</h3>
+                <p><strong>قيمة الجمل:</strong> ${gematriaValue}</p>
+                <p><strong>التحليل:</strong></p>
+                <ul>
+                    <li>الزاوية: ${angle} درجة</li>
+                    <li>قيمة الجمل: ${gematriaValue}</li>
+                    <li>العوامل الأولية: ${primeFactorization(gematriaValue).join(' × ')}</li>
+                </ul>
+            `;
+        }
+
+        // حساب الجمل للنظرية
+        function calculateGematriaForTheory(theory) {
+            const gematriaValue = calculateGematriaForText(theory);
+            const result = document.getElementById('gematria-result');
+            
+            result.innerHTML = `
+                <h3>نتيجة حساب الجمل للنظرية</h3>
+                <p><strong>النظرية:</strong> ${theory}</p>
+                <p><strong>قيمة الجمل:</strong> ${gematriaValue}</p>
+                <p><strong>التحليل:</strong></p>
+                <ul>
+                    <li>عدد الحروف: ${theory.length}</li>
+                    <li>قيمة الجمل: ${gematriaValue}</li>
+                    <li>العوامل الأولية: ${primeFactorization(gematriaValue).join(' × ')}</li>
+                </ul>
+            `;
+        }
+
+        // ========== الدوال المساعدة ==========
+        
+        // حساب الجمل للنص
+        function calculateGematriaForText(text) {
+            // قيم الحروف في نظام حساب الجمل
+            const gematriaValues = {
+                'ا': 1, 'أ': 1, 'إ': 1, 'آ': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'ة': 5, 'و': 6, 'ؤ': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+                'ي': 10, 'ى': 10, 'ئ': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+                'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+            };
+            
+            let total = 0;
+            for (let char of text) {
+                if (gematriaValues[char]) {
+                    total += gematriaValues[char];
+                }
+            }
+            
+            return total;
+        }
+
+        // حساب الجمل للرقم
+        function calculateGematriaForNumber(number) {
+            // تحويل الرقم إلى نص عربي
+            const arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+            let numberText = number.toString();
+            let arabicText = '';
+            
+            for (let digit of numberText) {
+                arabicText += arabicNumbers[parseInt(digit)];
+            }
+            
+            return calculateGematriaForText(arabicText);
+        }
+
+        // دالة تحليل العوامل الأولية
+        function primeFactorization(num) {
+            if (num < 2) return [num];
+            
+            const factors = [];
+            let divisor = 2;
+            let currentNum = num;
+            
+            while (currentNum >= 2) {
+                if (currentNum % divisor === 0) {
+                    factors.push(divisor);
+                    currentNum = currentNum / divisor;
+                } else {
+                    divisor++;
+                }
+            }
+            
+            return factors;
+        }
+
+        // ========== التهيئة عند تحميل الصفحة ==========
+        
+        window.onload = function() {
+            // تهيئة الخاتم الكوني
+            initializeRing();
+            
+            // رسم كسر افتراضي
+            drawFraction(3, 4, 0);
+            
+            // حساب خصائص شكل افتراضي
+            calculateGeometry(5);
+            
+            // تحليل قانون افتراضي
+            analyzeLaw('F = m * a');
+            
+            // تطبيق نظام الألوان
+            document.getElementById('apply-colors').addEventListener('click', function() {
+                const root = document.documentElement;
+                root.style.setProperty('--primary-color', document.getElementById('primary-color').value);
+                root.style.setProperty('--background-color', document.getElementById('background-color').value);
+                root.style.setProperty('--box-color', document.getElementById('box-color').value);
+            });
+            
+            // نظام تغيير اللغة
+            document.querySelectorAll('.language-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.language-option').forEach(opt => opt.classList.remove('active'));
+                    this.classList.add('active');
+                    // هنا يمكن إضافة منطق تغيير اللغة
+                });
+            });
+            
+            // التمارين التفاعلية
+            document.querySelectorAll('.show-answer-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const answer = this.nextElementSibling;
+                    answer.classList.toggle('hidden');
+                    
+                    if (answer.classList.contains('hidden')) {
+                        this.textContent = 'إظهار الإجابة';
+                    } else {
+                        this.textContent = 'إخفاء الإجابة';
+                    }
+                });
+            });
+            
+            // إضافة كلمة جديدة
+            document.getElementById('add-word').addEventListener('click', function() {
+                const wordsContainer = document.getElementById('words-container');
+                const wordCount = wordsContainer.querySelectorAll('.word-input').length + 1;
+                
+                const newWordInput = document.createElement('div');
+                newWordInput.className = 'word-input';
+                newWordInput.innerHTML = `
+                    <label for="word${wordCount}">الكلمة ${wordCount}:</label>
+                    <input type="text" id="word${wordCount}" placeholder="أدخل الكلمة ${wordCount}">
+                `;
+                
+                wordsContainer.appendChild(newWordInput);
+            });
+            
+            // حساب جمل الكلمات
+            document.getElementById('calculate-words-gematria').addEventListener('click', function() {
+                const wordsContainer = document.getElementById('words-container');
+                const wordInputs = wordsContainer.querySelectorAll('.word-input');
+                let resultHTML = '<h3>نتائج حساب الجمل للكلمات</h3><table><tr><th>الكلمة</th><th>قيمة الجمل</th><th>العوامل الأولية</th></tr>';
+                
+                wordInputs.forEach(input => {
+                    const word = input.querySelector('input').value;
+                    if (word.trim() !== '') {
+                        const gematriaValue = calculateGematriaForText(word);
+                        resultHTML += `<tr><td>${word}</td><td>${gematriaValue}</td><td>${primeFactorization(gematriaValue).join(' × ')}</td></tr>`;
+                    }
+                });
+                
+                resultHTML += '</table>';
+                document.getElementById('words-gematria-result').innerHTML = resultHTML;
+            });
+        };
+    </script>
+</body>
+</html>
